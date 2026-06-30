@@ -1,0 +1,51 @@
+{% extends 'classroom/base_classroom.html' %}
+{% block title %}{{ assignment.title }} · LIOU{% endblock %}
+{% block classroom_content %}
+<div class="section-header">
+    <div>
+        <p class="eyebrow">{{ assignment.classroom.name }} · 作业</p>
+        <h1>{{ assignment.title }}</h1>
+        <p class="muted">👨‍🏫 教师：{{ assignment.classroom.teacher.display_name }}</p>
+        <p>{{ assignment.description|default:'未填写说明' }}</p>
+        <p class="muted">
+            {% if assignment.due_at %}
+                ⏰ 截止 {{ assignment.due_at|date:'Y-m-d H:i' }}{% if assignment.is_overdue %} · <span class="chip chip-overdue">已逾期</span>{% endif %}
+            {% else %}无截止时间{% endif %}
+        </p>
+    </div>
+    <a class="btn ghost" href="{% url 'student_assignments' %}">返回作业</a>
+</div>
+
+<div class="tile-grid">
+    <div class="stat-tile tone-accent">
+        <div class="tile-label">📈 完成进度</div>
+        <div class="tile-value">{{ done }}<span class="tile-suffix"> / {{ total }}</span></div>
+        <div class="progress-bar" style="margin-top: 10px;">
+            <div class="progress-fill" style="width: {{ completion_pct }}%;"></div>
+        </div>
+    </div>
+</div>
+
+<section class="section" style="padding: 56px 0 0;">
+    <h2 style="margin-bottom: 22px;">🎯 关卡列表</h2>
+    <div class="card-grid">
+        {% for sub in submissions %}
+            <article class="card lesson-card">
+                <p class="lesson-path">{{ sub.lesson.module.course_path.title }} / {{ sub.lesson.module.title }}</p>
+                <h3>{{ sub.lesson.title }}</h3>
+                <p>{{ sub.lesson.summary|truncatechars:80 }}</p>
+                <div class="meta">
+                    <span class="chip chip-{{ sub.status }}">{{ sub.get_status_display }}</span>
+                    <span>⭐ +{{ sub.lesson.xp_reward }} XP</span>
+                </div>
+                {% if sub.teacher_comment %}
+                    <p class="muted" style="margin-top: 6px;">📝 教师评语：{{ sub.teacher_comment }}</p>
+                {% endif %}
+                <a class="btn primary" href="{% url 'lesson_detail' sub.lesson.id %}">前往关卡</a>
+            </article>
+        {% empty %}
+            <div class="empty-state"><div class="empty-icon">🎯</div><p>这份作业还没有关卡。</p></div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

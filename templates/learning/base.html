@@ -1,0 +1,65 @@
+{% load static %}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#FFF8F0">
+    <meta name="color-scheme" content="light">
+    <title>{% block title %}Liou · AI 闯关式学习{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'learning/css/style.css' %}?v=20260601-warm">
+</head>
+<body>
+    <nav class="navbar">
+        <a class="brand" href="{% url 'home' %}">LIOU</a>
+        <div class="nav-links">
+            <a href="{% url 'home' %}" {% if request.resolver_match.url_name == 'home' %}class="active"{% endif %}>首页</a>
+            <a href="{% url 'path_list' %}" {% if 'path' in request.resolver_match.url_name %}class="active"{% endif %}>学习路径</a>
+            <a href="{% url 'dungeon_list' %}" {% if 'dungeon' in request.resolver_match.url_name %}class="active"{% endif %}>游戏副本</a>
+            <a href="{% url 'leaderboard' %}" {% if request.resolver_match.url_name == 'leaderboard' %}class="active"{% endif %}>排行榜</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}class="active"{% endif %}>学习面板</a>
+                {% if user.teacher_profile %}
+                    <a href="{% url 'teacher_workspace' %}" {% if 'classroom' in request.resolver_match.url_name or 'teacher' in request.resolver_match.url_name or 'assignment' in request.resolver_match.url_name %}class="active"{% endif %}>教师工作台</a>
+                {% else %}
+                    <a href="{% url 'student_classrooms' %}" {% if request.resolver_match.url_name == 'student_classrooms' %}class="active"{% endif %}>我的班级</a>
+                    <a href="{% url 'student_assignments' %}" {% if 'student_assignment' in request.resolver_match.url_name %}class="active"{% endif %}>我的作业</a>
+                {% endif %}
+                <a href="{% url 'profile' %}" {% if request.resolver_match.url_name == 'profile' %}class="active"{% endif %}>个人资料</a>
+                <form action="{% url 'logout' %}" method="post" class="logout-form">{% csrf_token %}<button type="submit">退出</button></form>
+            {% else %}
+                <a href="{% url 'login' %}">登录</a>
+                <a class="nav-cta" href="{% url 'register' %}">立即注册</a>
+                <a class="nav-cta" href="{% url 'teacher_register' %}">我是教师</a>
+            {% endif %}
+        </div>
+    </nav>
+    <main>
+        {% if needs_email_verification and request.resolver_match.url_name != 'verify_email' %}
+            <section class="verify-banner">
+                <span>
+                    你的邮箱 <strong>{{ user.email }}</strong> 还没有验证。
+                    部分功能（密码找回、加入班级提醒）依赖已验证邮箱。
+                </span>
+                <form action="{% url 'resend_verification' %}" method="post">
+                    {% csrf_token %}
+                    <button class="btn link" type="submit">重新发送验证邮件</button>
+                </form>
+            </section>
+        {% endif %}
+        {% if messages %}
+            <section class="messages">
+                {% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}
+            </section>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer>
+        <p>面向零基础学生的 AI 游戏化学习平台 · LIOU</p>
+        <p style="margin-top: 6px; font-size: 12px; opacity: 0.6;">© Liou Studio · 像打游戏一样掌握 AI 基础</p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{% extends 'learning/base.html' %}
+{% block title %}学习路径 · LIOU{% endblock %}
+{% block content %}
+<section class="page-header">
+    <p class="eyebrow">LEARNING PATHS</p>
+    <h1>从零开始的 AI 学习地图</h1>
+    <p class="hero-text">每条路径都由多个模块和关卡组成，完成即可获得经验值，逐步解锁后续路径。</p>
+</section>
+<section class="card-grid" style="padding: 0 7vw 56px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; display: grid;">
+    {% for path in paths %}
+        <article class="card">
+            <div class="icon-badge" style="background: linear-gradient(135deg, {{ path.color_theme }}, #1a2148);">{{ path.icon }}</div>
+            <h3 style="font-size: 22px; margin: 4px 0 10px; letter-spacing: -0.01em;">{{ path.title }}</h3>
+            <p>{{ path.description }}</p>
+            <div class="meta">
+                <span>{{ path.get_difficulty_display }}</span>
+                <span>{{ path.module_count }} 个模块</span>
+                <span>+{{ path.total_xp }} XP</span>
+            </div>
+            <a class="btn primary" href="{% url 'path_detail' path.id %}">查看详情</a>
+        </article>
+    {% empty %}
+        <div class="empty-state"><div class="empty-icon">📚</div><p>暂无路径，请运行 <code>python manage.py seed_demo</code> 导入数据</p></div>
+    {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'learning/base.html' %}
+{% block title %}副本地图 · LIOU{% endblock %}
+{% block content %}
+<section class="page-header">
+    <p class="eyebrow">DUNGEON MAP</p>
+    <h1>副本地图</h1>
+    <p class="hero-text">从起点一路闯关到 Boss，途中会经过小怪、精英怪和宝箱节点。每条路径都是一段独立的小游戏冒险。</p>
+</section>
+
+<section class="dungeon-map-grid">
+    {% for card in dungeon_cards %}
+        <article class="map-card card">
+            <div class="map-card-top">
+                <div>
+                    <p class="eyebrow" style="margin-bottom: 8px;">{{ card.dungeon.get_difficulty_display }}</p>
+                    <h2>{{ card.dungeon.title }}</h2>
+                    <p style="color: var(--text-soft); margin: 4px 0 0;">{{ card.dungeon.subtitle }}</p>
+                </div>
+                <span class="map-level">Lv.{{ card.dungeon.recommended_level }}+</span>
+            </div>
+            <p class="map-desc">{{ card.dungeon.description }}</p>
+            <div class="map-rail">
+                {% for node in card.map_nodes %}
+                    <div class="map-node map-{{ node.type }}">
+                        <span class="node-dot"></span>
+                        <div>
+                            <strong>{{ node.label }}</strong>
+                            {% if node.monster %}
+                                <small>{{ node.monster }} · HP {{ node.hp }}</small>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="meta">
+                <span>🗡️ {{ card.stage_count }} 关</span>
+                <span>📦 {{ card.chest_count }} 宝箱</span>
+                <span>⭐ +{{ card.dungeon.xp_reward }} XP</span>
+            </div>
+            <a class="btn primary" href="{% url 'dungeon_detail' card.dungeon.id %}">⚔️ 进入副本</a>
+        </article>
+    {% empty %}
+        <div class="empty-state"><div class="empty-icon">🗺️</div><p>暂无副本，请先导入示例数据</p></div>
+    {% endfor %}
+</section>
+{% endblock %}

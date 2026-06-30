@@ -1,0 +1,54 @@
+{% extends 'classroom/base_classroom.html' %}
+{% block title %}{{ assignment.title }} · {{ classroom.name }}{% endblock %}
+{% block classroom_content %}
+<div class="section-header">
+    <div>
+        <p class="eyebrow">{{ classroom.name }} · 作业</p>
+        <h1>{{ assignment.title }}</h1>
+        <p class="muted">{{ assignment.description|default:'未填写说明' }}</p>
+        <p class="muted">
+            🎯 {{ lesson_count }} 个关卡 ·
+            {% if assignment.due_at %}⏰ 截止 {{ assignment.due_at|date:'Y-m-d H:i' }}{% else %}无截止时间{% endif %}
+            {% if not assignment.is_published %} · <span class="chip chip-pending">草稿</span>{% endif %}
+        </p>
+    </div>
+    <a class="btn ghost" href="{% url 'classroom_detail' classroom.id %}">返回班级</a>
+</div>
+
+<section class="section" style="padding: 32px 0 0;">
+    <h2 style="margin-bottom: 22px;">📈 学生完成情况</h2>
+    <table class="data-table">
+        <thead>
+            <tr><th>学生</th><th>完成 / 总数</th><th>完成率</th><th>各关卡状态</th></tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+                <tr>
+                    <td>{{ row.student.nickname }}</td>
+                    <td>{{ row.done }} / {{ row.total }}</td>
+                    <td>
+                        <div class="progress-bar" style="width: 120px;">
+                            <div class="progress-fill" style="width: {{ row.completion_pct }}%;"></div>
+                        </div>
+                        <small>{{ row.completion_pct }}%</small>
+                    </td>
+                    <td>
+                        <div class="status-chips">
+                            {% for sub in row.rows %}
+                                <a class="chip chip-{{ sub.status }} chip-link"
+                                   href="{% url 'grade_submission' sub.id %}"
+                                   title="{{ sub.lesson.title }}{% if sub.teacher_comment %} · 已批改{% endif %}">
+                                    {{ sub.lesson.title|truncatechars:18 }} · {{ sub.get_status_display }}
+                                    {% if sub.graded_at %}<span class="dot-marker">●</span>{% endif %}
+                                </a>
+                            {% endfor %}
+                        </div>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4" class="muted">还没有学生加入这个班级。</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'learning/base.html' %}
+{% block title %}登录 · LIOU{% endblock %}
+{% block content %}
+<section class="form-section">
+    <div class="form-card">
+        <p class="eyebrow" style="margin-bottom: 14px;">WELCOME BACK</p>
+        <h1>登录 LIOU</h1>
+        <p>继续你的 AI 学习与副本挑战。</p>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button class="btn primary" type="submit">⚔️ 登录</button>
+        </form>
+        <p class="muted" style="margin-top: 20px; text-align: center;">
+            忘记密码？<a href="{% url 'password_reset' %}" style="color: var(--neon-cyan); font-weight: 700;">通过邮箱重置</a>
+        </p>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'classroom/base_classroom.html' %}
+{% block title %}邮箱验证 - Liou{% endblock %}
+{% block classroom_content %}
+<div class="auth-card">
+    {% if success %}
+        <h1>邮箱验证成功</h1>
+        <p>账号 <strong>{{ verified_user.username }}</strong> 的邮箱已成功验证。</p>
+        <div class="form-actions" style="margin-top: 24px;">
+            {% if request.user.is_authenticated %}
+                <a class="btn primary" href="{% url 'dashboard' %}">前往学习面板</a>
+            {% else %}
+                <a class="btn primary" href="{% url 'login' %}">立即登录</a>
+            {% endif %}
+        </div>
+    {% else %}
+        <h1>验证失败</h1>
+        <p>{{ error }}</p>
+        <div class="form-actions" style="margin-top: 24px;">
+            {% if request.user.is_authenticated %}
+                <a class="btn primary" href="{% url 'resend_verification' %}">重新发送验证邮件</a>
+            {% else %}
+                <a class="btn primary" href="{% url 'login' %}">登录后重新发送</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

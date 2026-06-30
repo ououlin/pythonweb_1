@@ -1,0 +1,101 @@
+{% extends 'learning/base.html' %}
+{% block title %}首页 · LIOU{% endblock %}
+{% block content %}
+<section class="hero hero-home">
+    <div>
+        <p class="eyebrow">AI Learning · Gamified</p>
+        <h1>把人工智能<br>变成一场闯关游戏</h1>
+        <p class="hero-tagline">5 条 AI 学习路径 · 7 种小游戏副本 · 经验值、连击、徽章、宝箱 —— 用打游戏的方式，从零拿下 AI 基础。</p>
+        <div class="hero-actions">
+            <a class="btn primary" href="{% url 'dungeon_list' %}">🎮 进入副本</a>
+            {% if user.is_authenticated %}
+                <a class="btn secondary" href="{% url 'dashboard' %}">📊 我的面板</a>
+            {% else %}
+                <a class="btn secondary" href="{% url 'register' %}">⚡ 立即注册</a>
+            {% endif %}
+        </div>
+        <div class="feature-grid">
+            <div class="feature-card" data-num="01">
+                <span class="feature-tag">PATH</span>
+                <h3>循序渐进的学习路径</h3>
+                <p>Python、数学、机器学习、深度学习、AI 项目 —— 一条主线带你从零起步。</p>
+            </div>
+            <div class="feature-card tone-accent" data-num="02">
+                <span class="feature-tag">GAME</span>
+                <h3>七种小游戏副本</h3>
+                <p>答题、打字竞速、记忆翻牌、代码排序、速算、反应、躲避 —— 边玩边练。</p>
+            </div>
+            <div class="feature-card tone-warm" data-num="03">
+                <span class="feature-tag">REWARD</span>
+                <h3>经验、徽章、排行榜</h3>
+                <p>每一步都有反馈：连击伤害加成、随机宝箱、徽章解锁、全站风云榜。</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <h2>学习路径</h2>
+        <a href="{% url 'path_list' %}">查看全部 →</a>
+    </div>
+    <div class="card-grid">
+        {% for path in paths %}
+            <article class="card">
+                <div class="icon-badge" style="background: linear-gradient(135deg, {{ path.color_theme }}, #1a2148);">{{ path.icon }}</div>
+                <h3>{{ path.title }}</h3>
+                <p>{{ path.description|truncatechars:90 }}</p>
+                <div class="meta">
+                    <span>{{ path.get_difficulty_display }}</span>
+                    <span>{{ path.module_count }} 模块</span>
+                </div>
+                <a class="btn link" href="{% url 'path_detail' path.id %}">查看路径</a>
+            </article>
+        {% empty %}
+            <div class="empty-state"><div class="empty-icon">🗺️</div><p>暂无学习路径</p></div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <h2>游戏副本</h2>
+        <a href="{% url 'dungeon_list' %}">副本地图 →</a>
+    </div>
+    <div class="card-grid">
+        {% for dungeon in dungeons %}
+            <article class="card">
+                <div class="icon-badge" style="background: var(--grad-warm);">{{ forloop.counter }}</div>
+                <h3>{{ dungeon.title }}</h3>
+                <p>{{ dungeon.subtitle }}</p>
+                <div class="meta">
+                    <span>{{ dungeon.get_difficulty_display }}</span>
+                    <span>Lv.{{ dungeon.recommended_level }}+</span>
+                    <span>{{ dungeon.xp_reward }} XP</span>
+                </div>
+                <a class="btn primary" href="{% url 'dungeon_detail' dungeon.id %}">进入副本</a>
+            </article>
+        {% empty %}
+            <div class="empty-state"><div class="empty-icon">⚔️</div><p>暂无副本</p></div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <h2>学习风云榜</h2>
+        <a href="{% url 'leaderboard' %}">完整排行 →</a>
+    </div>
+    <div class="leader-list">
+        {% for student in top_students %}
+            <div class="leader-item">
+                <span class="rank-chip rank-{{ forloop.counter }}">#{{ forloop.counter }}</span>
+                <strong>{{ student.nickname }}</strong>
+                <span>Lv.{{ student.level }} · {{ student.total_xp }} XP</span>
+            </div>
+        {% empty %}
+            <div class="empty-state"><div class="empty-icon">🏆</div><p>暂无排行数据</p></div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

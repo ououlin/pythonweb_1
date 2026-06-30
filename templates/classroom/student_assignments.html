@@ -1,0 +1,35 @@
+{% extends 'classroom/base_classroom.html' %}
+{% block title %}我的作业 · LIOU{% endblock %}
+{% block classroom_content %}
+<div class="section-header">
+    <div>
+        <p class="eyebrow">STUDENT · 中心</p>
+        <h1>📝 我的作业</h1>
+    </div>
+    <a class="btn ghost" href="{% url 'student_classrooms' %}">查看班级</a>
+</div>
+
+<div class="card-grid">
+    {% for row in rows %}
+        <article class="card">
+            <p class="muted">{{ row.assignment.classroom.name }} · {{ row.assignment.classroom.teacher.display_name }}</p>
+            <h3>{{ row.assignment.title }}</h3>
+            <p>{{ row.assignment.description|default:'未填写说明'|truncatechars:80 }}</p>
+            <div class="meta">
+                <span>✓ {{ row.done }} / {{ row.total }} 完成</span>
+                {% if row.assignment.due_at %}
+                    <span class="chip {% if row.assignment.is_overdue %}chip-overdue{% else %}chip-pending{% endif %}">
+                        ⏰ 截止 {{ row.assignment.due_at|date:'Y-m-d H:i' }}
+                    </span>
+                {% else %}<span>无截止时间</span>{% endif %}
+            </div>
+            <div class="progress-bar" style="margin: 10px 0;">
+                <div class="progress-fill" style="width: {{ row.completion_pct }}%;"></div>
+            </div>
+            <a class="btn link" href="{% url 'student_assignment_detail' row.assignment.id %}">前往完成</a>
+        </article>
+    {% empty %}
+        <div class="empty-state"><div class="empty-icon">📝</div><p>暂无作业，加入班级后会自动同步。</p></div>
+    {% endfor %}
+</div>
+{% endblock %}

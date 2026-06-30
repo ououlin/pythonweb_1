@@ -1,0 +1,94 @@
+{% extends 'learning/base.html' %}
+{% block title %}我的面板 · LIOU{% endblock %}
+{% block content %}
+<section class="dashboard-hero">
+    <div class="dashboard-card big">
+        <p class="eyebrow">玩家档案 · 欢迎回来 {{ student.nickname }}</p>
+        <h1>Lv.{{ student.level }} <span style="font-size: 0.55em; opacity: 0.7; font-weight: 700;">AI Apprentice</span></h1>
+        <p>已累计经验 <strong style="color: #fff;">{{ student.total_xp }}</strong> XP · 连续学习 <strong style="color: #fff;">{{ student.streak_days }}</strong> 天</p>
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: {{ percent }}%;"></div>
+        </div>
+        <small>📈 总进度：{{ completed_count }} / {{ total_lessons }}（{{ percent }}%）</small>
+    </div>
+    <div class="dashboard-card side">
+        <h3>🎯 下一等级目标</h3>
+        <p>升级还差 <strong style="color: var(--neon-mint); font-size: 26px; font-weight: 900;">{{ remaining_xp }}</strong> XP</p>
+        <a class="btn primary" href="{% url 'path_list' %}">继续闯关</a>
+        <a class="btn secondary" href="{% url 'dungeon_list' %}">挑战副本</a>
+        <a class="btn ghost" href="{% url 'student_analytics' %}">学习诊断</a>
+    </div>
+</section>
+
+<section class="section">
+    <div class="tile-grid">
+        <div class="stat-tile">
+            <div class="tile-label">⭐ 总经验值</div>
+            <div class="tile-value">{{ student.total_xp }}</div>
+            <div class="tile-foot">距离下一等级 {{ remaining_xp }} XP</div>
+        </div>
+        <div class="stat-tile tone-accent">
+            <div class="tile-label">🎯 已完成关卡</div>
+            <div class="tile-value">{{ completed_count }}<span class="tile-suffix"> / {{ total_lessons }}</span></div>
+            <div class="tile-foot">总进度 {{ percent }}%</div>
+        </div>
+        <div class="stat-tile tone-warm">
+            <div class="tile-label">🔥 连续学习</div>
+            <div class="tile-value">{{ student.streak_days }}<span class="tile-suffix"> 天</span></div>
+            <div class="tile-foot">每天都来一关吧</div>
+        </div>
+        <div class="stat-tile tone-rose">
+            <div class="tile-label">⚔️ 已通关副本</div>
+            <div class="tile-value">{{ completed_dungeon_count }}</div>
+            <div class="tile-foot">背包道具 {{ items|length }} 件</div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <h2>推荐学习关卡</h2>
+        <a href="{% url 'path_list' %}">全部路径 →</a>
+    </div>
+    <div class="card-grid">
+        {% for lesson in recent_lessons %}
+            <article class="card lesson-card">
+                <p class="lesson-path">{{ lesson.module.course_path.title }} / {{ lesson.module.title }}</p>
+                <h3>{{ lesson.title }}</h3>
+                <p>{{ lesson.summary }}</p>
+                <div class="meta">
+                    <span>+{{ lesson.xp_reward }} XP</span>
+                    <span>⏱ {{ lesson.estimated_minutes }} 分钟</span>
+                </div>
+                <a class="btn link" href="{% url 'lesson_detail' lesson.id %}">开始学习</a>
+            </article>
+        {% empty %}
+            <div class="empty-state"><div class="empty-icon">📚</div><p>暂无推荐关卡</p></div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <h2>游戏副本挑战</h2>
+        <a href="{% url 'dungeon_list' %}">完整副本地图 →</a>
+    </div>
+    <div class="card-grid">
+        {% for dungeon in dungeons %}
+            <article class="card">
+                <div class="icon-badge" style="background: var(--grad-warm);">{{ forloop.counter }}</div>
+                <h3>{{ dungeon.title }}</h3>
+                <p>{{ dungeon.description|truncatechars:90 }}</p>
+                <div class="meta">
+                    <span>{{ dungeon.get_difficulty_display }}</span>
+                    <span>{{ dungeon.stages.count }} 关</span>
+                    <span>+{{ dungeon.xp_reward }} XP</span>
+                </div>
+                <a class="btn primary" href="{% url 'dungeon_detail' dungeon.id %}">前往挑战</a>
+            </article>
+        {% empty %}
+            <div class="empty-state"><div class="empty-icon">⚔️</div><p>暂无副本</p></div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

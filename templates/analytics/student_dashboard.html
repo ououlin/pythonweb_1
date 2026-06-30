@@ -1,0 +1,191 @@
+{% extends 'classroom/base_classroom.html' %}
+{% block title %}学习诊断 · LIOU{% endblock %}
+{% block classroom_content %}
+<div class="section-header">
+    <div>
+        <p class="eyebrow">PERSONAL · 数据看板</p>
+        <h1>🧠 {{ student.nickname }} 的学习诊断</h1>
+        <p class="muted">
+            统计窗口：{{ range_label }}{% if since %} · 起始 {{ since|date:'Y-m-d H:i' }}{% endif %}。
+            等级与总进度始终展示全期累积。
+        </p>
+    </div>
+    <a class="btn ghost" href="{% url 'dashboard' %}">返回学习面板</a>
+</div>
+
+<div class="dashboard-toolbar">
+    <div class="range-chips" role="tablist" aria-label="统计窗口">
+        {% for opt in range_options %}
+            <a class="range-chip {% if opt.key == range_key %}active{% endif %}"
+               href="?range={{ opt.key }}">{{ opt.label }}</a>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="tile-grid">
+    <div class="stat-tile">
+        <div class="tile-label">🧙 当前等级</div>
+        <div class="tile-value">Lv.{{ overview.level }}</div>
+        <div class="tile-foot">总经验 {{ overview.total_xp }} XP · 全期</div>
+    </div>
+    <div class="stat-tile tone-accent">
+        <div class="tile-label">📈 总完成进度</div>
+        <div class="tile-value">{{ overview.all_time_completion_pct }}<span class="tile-suffix">%</span></div>
+        <div class="tile-foot">{{ overview.all_time_completed }} / {{ overview.total_lessons }} 关卡 · 全期</div>
+    </div>
+    <div class="stat-tile tone-warm">
+        <div class="tile-label">⭐ {{ range_label }}均分</div>
+        <div class="tile-value">{{ overview.avg_score }}</div>
+        <div class="tile-foot">窗口内完成 {{ overview.completed_count }} 关</div>
+    </div>
+    <div class="stat-tile tone-rose">
+        <div class="tile-label">🕒 上次学习</div>
+        <div class="tile-value" style="font-size: 22px;">
+            {% if overview.last_completed_at %}{{ overview.last_completed_at|date:'m-d H:i' }}{% else %}—{% endif %}
+        </div>
+        <div class="tile-foot">{{ range_label }}内</div>
+    </div>
+</div>
+
+<div class="dual-col">
+    <section class="section" style="padding: 0;">
+        <h2 style="margin-bottom: 8px;">🎯 知识雷达</h2>
+        <p class="muted" style="margin-bottom: 18px;">各学习路径在「{{ range_label }}」内完成的比例（%）。</p>
+        {% if radar %}
+            <div class="card" style="padding: 22px;">
+                <canvas id="radarChart" height="260"></canvas>
+            </div>
+        {% else %}
+            <div class="empty-state"><div class="empty-icon">🎯</div><p>还没有学习路径数据。</p></div>
+        {% endif %}
+    </section>
+
+    <section class="section" style="padding: 0;">
+        <h2 style="margin-bottom: 8px;">📉 近 {{ timeline_days }} 天活跃度</h2>
+        <p class="muted" style="margin-bottom: 18px;">每天完成的关卡数。</p>
+        <div class="card" style="padding: 22px;">
+            <canvas id="timelineChart" height="260"></canvas>
+        </div>
+    </section>
+</div>
+
+<div class="dual-col">
+    <section class="section" style="padding: 0;">
+        <h2 style="margin-bottom: 8px;">💪 强项关卡</h2>
+        <p class="muted" style="margin-bottom: 18px;">「{{ range_label }}」内得分 ≥ 80 的关卡。</p>
+        <ul class="ranked-list">
+            {% for item in strong %}
+                <li>
+                    <div>
+                        <strong>{{ item.title }}</strong>
+                        <span class="muted">· {{ item.path }} / {{ item.module }}</span>
+                    </div>
+                    <span class="chip chip-completed">{{ item.score }} 分</span>
+                </li>
+            {% empty %}
+                <li class="muted">完成更多关卡后这里会显示强项。</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section class="section" style="padding: 0;">
+        <h2 style="margin-bottom: 8px;">🩹 需要补强</h2>
+        <p class="muted" style="margin-bottom: 18px;">「{{ range_label }}」内得分低于 80 的关卡，建议优先复习。</p>
+        <ul class="ranked-list">
+            {% for item in weak %}
+                <li>
+                    <div>
+                        <strong>{{ item.title }}</strong>
+                        <span class="muted">· {{ item.path }} / {{ item.module }}</span>
+                    </div>
+                    <a class="chip chip-late chip-link" href="{% url 'lesson_detail' item.lesson_id %}">{{ item.score }} 分 · 复习</a>
+                </li>
+            {% empty %}
+                <li class="muted">没有低分关卡，做得不错！</li>
+            {% endfor %}
+        </ul>
+    </section>
+</div>
+
+<script id="chart-data" type="application/json">{{ chart_data_json|safe }}</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+    const dataEl = document.getElementById('chart-data');
+    if (!dataEl) return;
+    const data = JSON.parse(dataEl.textContent);
+    Chart.defaults.color = '#5C5660';
+    Chart.defaults.borderColor = 'rgba(45,42,50,0.10)';
+    Chart.defaults.font.family = "'Inter', 'PingFang SC', system-ui, sans-serif";
+
+    const radarCtx = document.getElementById('radarChart');
+    if (radarCtx && data.radar_labels.length) {
+        new Chart(radarCtx, {
+            type: 'radar',
+            data: {
+                labels: data.radar_labels,
+                datasets: [{
+                    label: '完成率 (%)',
+                    data: data.radar_values,
+                    backgroundColor: 'rgba(255, 107, 92, 0.20)',
+                    borderColor: 'rgba(255, 107, 92, 0.90)',
+                    pointBackgroundColor: 'rgba(255, 138, 61, 1)',
+                    pointBorderColor: '#fff',
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    borderWidth: 2,
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    r: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: { stepSize: 25, color: 'rgba(92,86,96,0.7)', backdropColor: 'transparent' },
+                        grid: { color: 'rgba(45,42,50,0.10)' },
+                        angleLines: { color: 'rgba(45,42,50,0.10)' },
+                        pointLabels: { color: '#2D2A32', font: { size: 13 } }
+                    }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+
+    const tlCtx = document.getElementById('timelineChart');
+    if (tlCtx && data.timeline_labels.length) {
+        const grad = tlCtx.getContext('2d').createLinearGradient(0, 0, 0, 260);
+        grad.addColorStop(0, 'rgba(255, 107, 92, 0.35)');
+        grad.addColorStop(1, 'rgba(255, 107, 92, 0)');
+        new Chart(tlCtx, {
+            type: 'line',
+            data: {
+                labels: data.timeline_labels,
+                datasets: [{
+                    label: '完成关卡数',
+                    data: data.timeline_values,
+                    borderColor: 'rgba(255, 107, 92, 0.95)',
+                    backgroundColor: grad,
+                    fill: true,
+                    tension: 0.35,
+                    pointRadius: 4,
+                    pointBackgroundColor: 'rgba(255, 138, 61, 1)',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 1.5,
+                    borderWidth: 2,
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: 'rgba(45,42,50,0.08)' } },
+                    x: { grid: { color: 'rgba(45,42,50,0.05)' } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+})();
+</script>
+{% endblock %}

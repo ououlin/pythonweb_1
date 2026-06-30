@@ -1,0 +1,26 @@
+{% extends 'classroom/base_classroom.html' %}
+{% block title %}换绑邮箱 - Liou{% endblock %}
+{% block classroom_content %}
+<div class="auth-card">
+    <h1>换绑邮箱</h1>
+    <p class="muted">
+        当前邮箱：<strong>{{ user.email|default:'未绑定' }}</strong>。
+        提交后我们会向新邮箱发送确认链接，<strong>点击后</strong>换绑才会生效。
+    </p>
+    <form method="post" class="form-stack">
+        {% csrf_token %}
+        {% for field in form %}
+            <label>
+                <span>{{ field.label }}</span>
+                {{ field }}
+                {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+                {% for err in field.errors %}<small class="error">{{ err }}</small>{% endfor %}
+            </label>
+        {% endfor %}
+        <div class="form-actions">
+            <a class="btn ghost" href="{% url 'profile' %}">返回</a>
+            <button class="btn primary" type="submit">发送确认邮件</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'learning/base.html' %}
+{% block title %}登录 · LIOU{% endblock %}
+{% block content %}
+<section class="form-section">
+    <div class="form-card">
+        <p class="eyebrow" style="margin-bottom: 14px;">PLAYER LOGIN</p>
+        <h1>登录系统</h1>
+        <p>继续你的 AI 闯关进度。</p>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button class="btn primary" type="submit">⚔️ 登录</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

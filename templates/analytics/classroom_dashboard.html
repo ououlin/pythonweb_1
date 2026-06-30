@@ -1,0 +1,185 @@
+{% extends 'classroom/base_classroom.html' %}
+{% block title %}{{ classroom.name }} 数据看板 · LIOU{% endblock %}
+{% block classroom_content %}
+<div class="section-header">
+    <div>
+        <p class="eyebrow">{{ classroom.name }} · 数据看板</p>
+        <h1>📊 班级学习诊断</h1>
+        <p class="muted">
+            统计窗口：{{ range_label }}{% if since %} · 起始 {{ since|date:'Y-m-d H:i' }}{% endif %}。
+            学生人数与作业总数始终基于全期。
+        </p>
+    </div>
+    <div style="display: flex; gap: 8px;">
+        <a class="btn ghost" href="{% url 'classroom_detail' classroom.id %}">返回班级</a>
+        <a class="btn ghost" href="{% url 'teacher_workspace' %}">教师工作台</a>
+    </div>
+</div>
+
+<div class="dashboard-toolbar">
+    <div class="range-chips" role="tablist" aria-label="统计窗口">
+        {% for opt in range_options %}
+            <a class="range-chip {% if opt.key == range_key %}active{% endif %}"
+               href="?range={{ opt.key }}">{{ opt.label }}</a>
+        {% endfor %}
+    </div>
+    <details class="export-menu">
+        <summary class="btn primary">📥 导出 CSV</summary>
+        <div class="export-menu-list">
+            <a href="{% url 'classroom_export_students_csv' classroom.id %}?range={{ range_key }}">学生汇总</a>
+            <a href="{% url 'classroom_export_heatmap_csv' classroom.id %}?range={{ range_key }}">完成热力图</a>
+            <a href="{% url 'classroom_export_hard_lessons_csv' classroom.id %}?range={{ range_key }}">难点关卡</a>
+        </div>
+    </details>
+</div>
+
+<div class="tile-grid">
+    <div class="stat-tile">
+        <div class="tile-label">👥 学生人数</div>
+        <div class="tile-value">{{ kpis.student_count }}</div>
+        <div class="tile-foot">在册学生</div>
+    </div>
+    <div class="stat-tile tone-accent">
+        <div class="tile-label">📈 作业完成率</div>
+        <div class="tile-value">{{ kpis.completion_pct }}<span class="tile-suffix">%</span></div>
+        <div class="tile-foot">{{ kpis.submission_done }} / {{ kpis.submission_total }} 关卡完成</div>
+    </div>
+    <div class="stat-tile tone-warm">
+        <div class="tile-label">⭐ 平均得分</div>
+        <div class="tile-value">{{ kpis.avg_score }}</div>
+        <div class="tile-foot">已完成关卡平均分</div>
+    </div>
+    <div class="stat-tile tone-rose">
+        <div class="tile-label">📝 作业总数</div>
+        <div class="tile-value">{{ kpis.assignment_count }}</div>
+        <div class="tile-foot">含草稿与已发布</div>
+    </div>
+</div>
+
+<section class="section" style="padding: 56px 7vw 24px;">
+    <div class="section-header">
+        <h2>🔥 学生 × 关卡 完成热力图</h2>
+        <div class="legend">
+            <span class="legend-item"><i class="cell cell-completed"></i>已完成</span>
+            <span class="legend-item"><i class="cell cell-late"></i>逾期完成</span>
+            <span class="legend-item"><i class="cell cell-pending"></i>未完成</span>
+            <span class="legend-item"><i class="cell cell-missing"></i>未指派</span>
+        </div>
+    </div>
+    {% if heatmap.lessons %}
+        <div class="heatmap-wrap card" style="padding: 22px;">
+            <table class="heatmap">
+                <thead>
+                    <tr>
+                        <th class="heatmap-corner">学生 \ 关卡</th>
+                        {% for lesson in heatmap.lessons %}
+                            <th title="{{ lesson.path }} / {{ lesson.module }} / {{ lesson.title }}">
+                                <span class="heatmap-col-label">{{ lesson.title|truncatechars:10 }}</span>
+                            </th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in heatmap.rows %}
+                        <tr>
+                            <th class="heatmap-row-label">{{ row.student.nickname }}</th>
+                            {% for cell in row.cells %}
+                                <td class="cell cell-{{ cell.status }}"
+                                    title="{{ row.student.nickname }} · 状态：{{ cell.status }} · 得分：{{ cell.score }}"></td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state"><div class="empty-icon">🔥</div><p>暂无作业数据 —— 先布置一个作业，热力图就会出来。</p></div>
+    {% endif %}
+</section>
+
+<div class="dual-col">
+    <section class="section" style="padding: 0;">
+        <h2 style="margin-bottom: 12px;">🎯 难点关卡 Top {{ hard_lessons|length }}</h2>
+        <p class="muted" style="margin-bottom: 18px;">按全班错答率（得分低于 80）从高到低。</p>
+        {% if hard_lessons %}
+            <table class="data-table">
+                <thead>
+                    <tr><th>关卡</th><th>所属模块</th><th>尝试</th><th>错答</th><th>错答率</th><th>均分</th></tr>
+                </thead>
+                <tbody>
+                    {% for hl in hard_lessons %}
+                        <tr>
+                            <td>{{ hl.title }}</td>
+                            <td class="muted">{{ hl.module }}</td>
+                            <td>{{ hl.attempts }}</td>
+                            <td>{{ hl.wrong }}</td>
+                            <td>
+                                <div class="bar-inline">
+                                    <div class="bar-inline-fill" style="width: {{ hl.wrong_rate_pct }}%;"></div>
+                                </div>
+                                <small>{{ hl.wrong_rate_pct }}%</small>
+                            </td>
+                            <td>{{ hl.avg_score }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state"><div class="empty-icon">🎯</div><p>还没有完成数据。</p></div>
+        {% endif %}
+    </section>
+
+    <section class="section" style="padding: 0;">
+        <h2 style="margin-bottom: 18px;">📊 各作业完成率</h2>
+        {% if assignment_completion %}
+            <div class="card" style="padding: 22px;">
+                <canvas id="assignmentChart" height="260"></canvas>
+            </div>
+        {% else %}
+            <div class="empty-state"><div class="empty-icon">📊</div><p>还没有作业。</p></div>
+        {% endif %}
+    </section>
+</div>
+
+<script id="chart-data" type="application/json">{{ chart_data_json|safe }}</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+    const dataEl = document.getElementById('chart-data');
+    if (!dataEl) return;
+    const data = JSON.parse(dataEl.textContent);
+    Chart.defaults.color = '#5C5660';
+    Chart.defaults.borderColor = 'rgba(45,42,50,0.10)';
+    Chart.defaults.font.family = "'Inter', 'PingFang SC', system-ui, sans-serif";
+
+    const ctx = document.getElementById('assignmentChart');
+    if (ctx && data.assignment_labels.length) {
+        const grad = ctx.getContext('2d').createLinearGradient(0, 0, 0, 260);
+        grad.addColorStop(0, 'rgba(255, 107, 92, 0.90)');
+        grad.addColorStop(1, 'rgba(255, 184, 77, 0.70)');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: data.assignment_labels,
+                datasets: [{
+                    label: '完成率 (%)',
+                    data: data.assignment_pct,
+                    backgroundColor: grad,
+                    borderColor: 'rgba(255, 107, 92, 0.5)',
+                    borderWidth: 1,
+                    borderRadius: 8,
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' }, grid: { color: 'rgba(45,42,50,0.08)' } },
+                    x: { grid: { color: 'rgba(45,42,50,0.05)' } }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+})();
+</script>
+{% endblock %}

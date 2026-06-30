@@ -1,0 +1,6 @@
+-r base.txt
+gunicorn>=22.0
+psycopg[binary]>=3.2
+mysqlclient>=2.2.0
+redis>=5.0
+sentry-sdk[django]>=2.8

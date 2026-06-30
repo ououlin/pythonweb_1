@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<body style="margin: 0; padding: 0; background: #f6f6f8; font-family: 'Helvetica Neue', Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif; color: #1f2937;">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="padding: 32px 0;">
+    <tr>
+        <td align="center">
+            <table role="presentation" width="560" cellspacing="0" cellpadding="0" border="0" style="background: #ffffff; border-radius: 18px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); overflow: hidden;">
+                <tr>
+                    <td style="padding: 32px 36px 12px;">
+                        <p style="margin: 0; color: #6c63ff; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase;">{{ site_name }}</p>
+                        <h1 style="margin: 8px 0 0; font-size: 24px;">确认新邮箱</h1>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding: 0 36px 24px;">
+                        <p style="font-size: 15px; line-height: 1.6;">你好，<strong>{{ user.username }}</strong>：</p>
+                        <p style="font-size: 15px; line-height: 1.6;">
+                            我们收到了将账号邮箱由 <strong>{{ old_email }}</strong> 变更为
+                            <strong>{{ new_email }}</strong> 的请求。
+                            请在 <strong>{{ ttl_hours }} 小时内</strong>点击下方按钮完成确认。
+                        </p>
+                        <p style="text-align: center; margin: 28px 0;">
+                            <a href="{{ confirm_url }}"
+                               style="display: inline-block; padding: 12px 28px; background: #6c63ff; color: #ffffff; text-decoration: none; border-radius: 999px; font-weight: 600;">
+                                确认换绑
+                            </a>
+                        </p>
+                        <p style="font-size: 13px; color: #64748b; line-height: 1.6;">
+                            若按钮无法点击，可复制以下链接到浏览器：<br>
+                            <span style="color: #6c63ff; word-break: break-all;">{{ confirm_url }}</span>
+                        </p>
+                        <p style="font-size: 13px; color: #94a3b8; line-height: 1.6; margin-top: 24px;">
+                            如果不是你本人操作，请忽略此邮件——账号邮箱不会被更改。
+                        </p>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding: 16px 36px 32px; background: #f8fafc; color: #94a3b8; font-size: 12px;">
+                        — {{ site_name }} 团队
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

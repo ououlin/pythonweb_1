@@ -1,0 +1,59 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ai_learning}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ai_learning_pw}
+      POSTGRES_DB: ${POSTGRES_DB:-ai_learning_path}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ai_learning}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  web:
+    build:
+      context: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DJANGO_ENV: prod
+      DJANGO_SETTINGS_MODULE: ai_path_system.settings.prod
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY in .env}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      DJANGO_SSL_REDIRECT: ${DJANGO_SSL_REDIRECT:-0}
+      DATABASE_URL: postgres://${POSTGRES_USER:-ai_learning}:${POSTGRES_PASSWORD:-ai_learning_pw}@db:5432/${POSTGRES_DB:-ai_learning_path}
+      REDIS_URL: redis://redis:6379/0
+      LOG_JSON: ${LOG_JSON:-1}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-prod}
+    ports:
+      - "8000:8000"
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             gunicorn ai_path_system.wsgi:application
+             --bind 0.0.0.0:8000 --workers 3
+             --access-logfile - --error-logfile -"
+
+volumes:
+  postgres_data:

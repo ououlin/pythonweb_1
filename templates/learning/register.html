@@ -1,0 +1,46 @@
+{% extends 'learning/base.html' %}
+{% block title %}注册 · LIOU{% endblock %}
+{% block content %}
+<section class="form-section">
+    <div class="form-card">
+        <p class="eyebrow" style="margin-bottom: 14px;">CREATE ACCOUNT</p>
+        <h1>开启你的 AI 闯关之旅 ✨</h1>
+        <p>注册后即可解锁全部学习路径与游戏副本，登录前后所有进度自动同步。</p>
+        <form method="post">
+            {% csrf_token %}
+            <label for="id_username">用户名</label>
+            {{ form.username }}
+            {% if form.username.errors %}<div class="field-error">{{ form.username.errors }}</div>{% endif %}
+            <small class="field-help">用户名可用于登录，建议使用英文或数字组合，确保唯一性。</small>
+
+            <label for="id_email">邮箱</label>
+            {{ form.email }}
+            {% if form.email.errors %}<div class="field-error">{{ form.email.errors }}</div>{% endif %}
+            <small class="field-help">用于密码找回与通知，注册后会发送一封验证邮件。</small>
+
+            <label for="id_nickname">昵称</label>
+            {{ form.nickname }}
+            {% if form.nickname.errors %}<div class="field-error">{{ form.nickname.errors }}</div>{% endif %}
+
+            <label for="id_school">学校</label>
+            {{ form.school }}
+            {% if form.school.errors %}<div class="field-error">{{ form.school.errors }}</div>{% endif %}
+
+            <label for="id_major">专业</label>
+            {{ form.major }}
+            {% if form.major.errors %}<div class="field-error">{{ form.major.errors }}</div>{% endif %}
+
+            <label for="id_password1">密码</label>
+            {{ form.password1 }}
+            {% if form.password1.errors %}<div class="field-error">{{ form.password1.errors }}</div>{% endif %}
+
+            <label for="id_password2">确认密码</label>
+            {{ form.password2 }}
+            {% if form.password2.errors %}<div class="field-error">{{ form.password2.errors }}</div>{% endif %}
+
+            {% if form.non_field_errors %}<div class="field-error">{{ form.non_field_errors }}</div>{% endif %}
+            <button class="btn primary" type="submit">⚡ 注册并进入系统</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

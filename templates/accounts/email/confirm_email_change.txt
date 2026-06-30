@@ -1,0 +1,17 @@
+{{ site_name }} · 确认新邮箱
+
+你好，{{ user.username }}：
+
+我们收到了将 {{ site_name }} 账号绑定的邮箱由
+  {{ old_email }}
+变更为
+  {{ new_email }}
+的请求。
+
+请在 {{ ttl_hours }} 小时内点击下方链接完成确认（点击后新邮箱即刻生效）：
+
+{{ confirm_url }}
+
+如果不是你本人操作，请忽略此邮件——账号邮箱不会被更改。
+
+— {{ site_name }} 团队

@@ -1,0 +1,22 @@
+{% extends 'classroom/base_classroom.html' %}
+{% block title %}教师注册 · LIOU{% endblock %}
+{% block classroom_content %}
+<div class="auth-card">
+    <p class="eyebrow" style="margin-bottom: 14px;">TEACHER · 注册</p>
+    <h1>申请成为教师</h1>
+    <p class="muted">建班、布置作业、查看学生进度，全部从这里开始。</p>
+    <form method="post" class="form-stack">
+        {% csrf_token %}
+        {% for field in form %}
+            <label>
+                <span>{{ field.label }}</span>
+                {{ field }}
+                {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+                {% for err in field.errors %}<small class="error">{{ err }}</small>{% endfor %}
+            </label>
+        {% endfor %}
+        <button class="btn primary" type="submit">⚡ 创建教师账号</button>
+    </form>
+    <p class="muted" style="margin-top: 18px;">已有教师账号？<a href="{% url 'login' %}" style="color: var(--neon-cyan); font-weight: 700;">直接登录</a></p>
+</div>
+{% endblock %}

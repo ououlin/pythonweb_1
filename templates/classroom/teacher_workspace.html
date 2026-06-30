@@ -1,0 +1,32 @@
+{% extends 'classroom/base_classroom.html' %}
+{% block title %}教师工作台 · LIOU{% endblock %}
+{% block classroom_content %}
+<div class="section-header">
+    <div>
+        <p class="eyebrow">TEACHER · 工作台</p>
+        <h1>欢迎，{{ teacher.display_name }}</h1>
+        <p class="muted">{{ teacher.school }}{% if teacher.department %} · {{ teacher.department }}{% endif %}</p>
+    </div>
+    <a class="btn primary" href="{% url 'classroom_create' %}">＋ 新建班级</a>
+</div>
+
+<div class="card-grid">
+    {% for classroom in classrooms %}
+        <article class="card">
+            <h3>{{ classroom.name }}</h3>
+            <p>{{ classroom.description|default:'暂无说明' }}</p>
+            <div class="meta">
+                <span>🎫 邀请码：<code>{{ classroom.invite_code }}</code></span>
+                <span>👥 {{ classroom.student_count_anno }} 名学生</span>
+                <span>📝 {{ classroom.assignment_count_anno }} 个作业</span>
+            </div>
+            <a class="btn link" href="{% url 'classroom_detail' classroom.id %}">进入班级</a>
+        </article>
+    {% empty %}
+        <div class="empty-state">
+            <div class="empty-icon">🏫</div>
+            <p>还没有班级，点击右上角「新建班级」开始。</p>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

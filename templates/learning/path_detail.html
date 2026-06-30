@@ -1,0 +1,41 @@
+{% extends 'learning/base.html' %}
+{% block title %}{{ course_path.title }} · LIOU{% endblock %}
+{% block content %}
+<section class="path-banner" style="background: linear-gradient(135deg, {{ course_path.color_theme }}, #1a2148);">
+    <div>
+        <p class="eyebrow" style="background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.24);">{{ course_path.get_difficulty_display }}</p>
+        <h1>{{ course_path.title }}</h1>
+        <p style="color: rgba(255,255,255,0.88); max-width: 620px; line-height: 1.65; margin: 10px 0 0;">{{ course_path.description }}</p>
+    </div>
+    <div class="banner-side">
+        <span class="pill">⭐ 总奖励 {{ course_path.total_xp }} XP</span>
+        <span class="pill">📚 共 {{ course_path.modules.count }} 个模块</span>
+    </div>
+</section>
+
+<section class="timeline">
+    {% for module in course_path.modules.all %}
+        <article class="timeline-block">
+            <h2>{{ module.order }}. {{ module.title }}</h2>
+            <p>{{ module.description }}</p>
+            <div class="lesson-list">
+                {% for lesson in module.lessons.all %}
+                    <div class="lesson-item {% if lesson.id in completed_ids %}done{% endif %}">
+                        <div>
+                            <h4>{{ lesson.title }}</h4>
+                            <p>{{ lesson.summary }}</p>
+                            <small>⏱ {{ lesson.estimated_minutes }} 分钟 · ⭐ +{{ lesson.xp_reward }} XP</small>
+                        </div>
+                        <div class="lesson-actions">
+                            {% if lesson.id in completed_ids %}
+                                <span class="status done">已完成</span>
+                            {% endif %}
+                            <a class="btn secondary" href="{% url 'lesson_detail' lesson.id %}">进入关卡</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </article>
+    {% endfor %}
+</section>
+{% endblock %}

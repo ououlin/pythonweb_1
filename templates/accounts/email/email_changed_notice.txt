@@ -1,0 +1,15 @@
+{{ site_name }} · 账号邮箱已变更
+
+你好，{{ user.username }}：
+
+你的 {{ site_name }} 账号绑定邮箱已从
+  {{ old_email }}
+变更为
+  {{ new_email }}
+
+如果是你本人操作，可以忽略此邮件。
+
+如果不是你本人操作，账号可能已被他人控制——请立即前往以下地址重置密码：
+  {{ site_url }}/password-reset/
+
+— {{ site_name }} 团队

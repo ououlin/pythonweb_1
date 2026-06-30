@@ -1,0 +1,116 @@
+{% extends 'learning/base.html' %}
+{% block title %}个人资料 · LIOU{% endblock %}
+{% block content %}
+<section class="form-section profile-layout">
+    <div class="profile-summary">
+        <p class="eyebrow" style="background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.22);">PLAYER PROFILE</p>
+        <h1>{{ student.nickname }}</h1>
+        <p>Lv.{{ student.level }} · {{ student.total_xp }} XP</p>
+        {% if teacher %}
+            <p class="muted" style="margin-top: 4px; color: rgba(255,255,255,0.75);">教师身份：{{ teacher.display_name }}</p>
+        {% endif %}
+        <h3>🏅 已获得徽章</h3>
+        <div class="badge-list">
+            {% for owned in student.badges.all %}
+                <span class="badge">{{ owned.badge.icon }} {{ owned.badge.name }}</span>
+            {% empty %}
+                <p style="color: rgba(255,255,255,0.7);">暂未获得徽章，完成更多关卡即可解锁！</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="profile-main">
+        {# 账号信息 #}
+        <div class="form-card">
+            <div class="card-head">
+                <h2>🔐 账号</h2>
+                <span class="muted">登录与邮箱设置</span>
+            </div>
+            <dl class="kv-list">
+                <dt>用户名</dt><dd>{{ user.username }}</dd>
+                <dt>邮箱</dt>
+                <dd>
+                    {{ user.email|default:'未绑定' }}
+                    {% if is_email_verified %}
+                        <span class="chip chip-completed">✓ 已验证</span>
+                    {% elif user.email %}
+                        <span class="chip chip-pending">未验证</span>
+                    {% endif %}
+                </dd>
+                <dt>注册时间</dt><dd>{{ user.date_joined|date:'Y-m-d H:i' }}</dd>
+                <dt>上次登录</dt><dd>{{ user.last_login|date:'Y-m-d H:i'|default:'—' }}</dd>
+            </dl>
+            <div class="form-actions">
+                {% if user.email and not is_email_verified %}
+                    <form action="{% url 'resend_verification' %}" method="post" style="display: inline;">
+                        {% csrf_token %}
+                        <button class="btn ghost" type="submit">重新发送验证邮件</button>
+                    </form>
+                {% endif %}
+                <a class="btn ghost" href="{% url 'request_email_change' %}">换绑邮箱</a>
+            </div>
+        </div>
+
+        {# 安全 #}
+        <div class="form-card">
+            <div class="card-head">
+                <h2>🛡️ 安全</h2>
+                <span class="muted">密码与登录会话</span>
+            </div>
+            <p class="muted">需要修改密码时请通过下方链接，会先要求输入当前密码。</p>
+            <div class="form-actions">
+                <a class="btn ghost" href="{% url 'password_change' %}">修改密码</a>
+                <a class="btn ghost" href="{% url 'password_reset' %}">通过邮箱重置</a>
+            </div>
+        </div>
+
+        {# 学生资料 #}
+        <div class="form-card">
+            <div class="card-head">
+                <h2>🎓 学生资料</h2>
+                <span class="muted">展示给同学与教师的信息</span>
+            </div>
+            <form method="post" class="form-stack">
+                {% csrf_token %}
+                <input type="hidden" name="section" value="student">
+                {% for field in student_form %}
+                    <label>
+                        <span>{{ field.label }}</span>
+                        {{ field }}
+                        {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+                        {% for err in field.errors %}<small class="error">{{ err }}</small>{% endfor %}
+                    </label>
+                {% endfor %}
+                <div class="form-actions">
+                    <button class="btn primary" type="submit">保存学生资料</button>
+                </div>
+            </form>
+        </div>
+
+        {# 教师资料（仅教师可见） #}
+        {% if teacher %}
+            <div class="form-card">
+                <div class="card-head">
+                    <h2>👨‍🏫 教师资料</h2>
+                    <span class="muted">展示在班级与作业里</span>
+                </div>
+                <form method="post" class="form-stack">
+                    {% csrf_token %}
+                    <input type="hidden" name="section" value="teacher">
+                    {% for field in teacher_form %}
+                        <label>
+                            <span>{{ field.label }}</span>
+                            {{ field }}
+                            {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+                            {% for err in field.errors %}<small class="error">{{ err }}</small>{% endfor %}
+                        </label>
+                    {% endfor %}
+                    <div class="form-actions">
+                        <button class="btn primary" type="submit">保存教师资料</button>
+                    </div>
+                </form>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

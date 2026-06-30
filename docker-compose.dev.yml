@@ -1,0 +1,21 @@
+# Local development compose — Postgres only, app runs on host via runserver.
+# Usage: docker compose -f docker-compose.dev.yml up -d
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ai_learning
+      POSTGRES_PASSWORD: ai_learning_pw
+      POSTGRES_DB: ai_learning_path
+    ports:
+      - "5432:5432"
+    volumes:
+      - dev_postgres:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+volumes:
+  dev_postgres:

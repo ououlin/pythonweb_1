@@ -1,0 +1,59 @@
+{% extends 'classroom/base_classroom.html' %}
+{% block title %}批改 · {{ submission.lesson.title }}{% endblock %}
+{% block classroom_content %}
+<div class="section-header">
+    <div>
+        <p class="eyebrow">{{ submission.assignment.classroom.name }} · {{ submission.assignment.title }}</p>
+        <h1>✍️ 批改：{{ submission.lesson.title }}</h1>
+        <p class="muted">
+            学生：<strong>{{ submission.student.nickname }}</strong>
+            <span style="margin-left: 12px;">@{{ submission.student.user.username }}</span>
+        </p>
+    </div>
+    <a class="btn ghost" href="{% url 'assignment_detail_teacher' submission.assignment_id %}">返回作业</a>
+</div>
+
+<div class="dual-col">
+    <section class="section" style="padding: 0;">
+        <h2 style="margin-bottom: 18px;">📋 当前状态</h2>
+        <table class="data-table">
+            <tbody>
+                <tr><th style="width: 110px;">提交状态</th>
+                    <td><span class="chip chip-{{ submission.status }}">{{ submission.get_status_display }}</span></td></tr>
+                <tr><th>当前得分</th><td>{{ submission.score }}</td></tr>
+                <tr><th>提交时间</th><td>{{ submission.submitted_at|date:'Y-m-d H:i'|default:'—' }}</td></tr>
+                <tr><th>上次批改</th>
+                    <td>
+                        {% if submission.graded_at %}
+                            {{ submission.graded_at|date:'Y-m-d H:i' }}
+                            <small class="muted">· {{ submission.graded_by.display_name|default:'—' }}</small>
+                        {% else %}—{% endif %}
+                    </td></tr>
+                {% if submission.teacher_comment %}
+                    <tr><th>上次评语</th>
+                        <td style="white-space: pre-wrap;">{{ submission.teacher_comment }}</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </section>
+
+    <section class="section" style="padding: 0;">
+        <h2 style="margin-bottom: 18px;">✍️ 提交批改</h2>
+        <form method="post" class="form-stack big">
+            {% csrf_token %}
+            {% for field in form %}
+                <label>
+                    <span>{{ field.label }}</span>
+                    {{ field }}
+                    {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+                    {% for err in field.errors %}<small class="error">{{ err }}</small>{% endfor %}
+                </label>
+            {% endfor %}
+            <div class="form-actions">
+                <a class="btn ghost" href="{% url 'assignment_detail_teacher' submission.assignment_id %}">取消</a>
+                <button class="btn primary" type="submit">💾 保存批改</button>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

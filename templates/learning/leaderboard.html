@@ -1,0 +1,56 @@
+{% extends 'learning/base.html' %}
+{% block title %}排行榜 · LIOU{% endblock %}
+{% block content %}
+<section class="page-header">
+    <p class="eyebrow">LEADERBOARD</p>
+    <h1>学习风云榜</h1>
+    <p class="hero-text">看看谁是最努力的 AI 学习者 —— 按总经验、等级、已完成关卡综合排序。</p>
+</section>
+
+<section class="rank-board">
+    {% if students|length >= 3 %}
+        <div class="podium">
+            {% with second=students.1 first=students.0 third=students.2 %}
+            <div class="podium-card second">
+                <div class="pod-rank-tag">SILVER</div>
+                <div class="pod-num">2</div>
+                <div class="pod-name">{{ second.nickname }}</div>
+                <div class="pod-meta">Lv.{{ second.level }} · {{ second.total_xp }} XP</div>
+            </div>
+            <div class="podium-card first">
+                <div class="pod-rank-tag">👑 CHAMPION</div>
+                <div class="pod-num">1</div>
+                <div class="pod-name">{{ first.nickname }}</div>
+                <div class="pod-meta">Lv.{{ first.level }} · {{ first.total_xp }} XP</div>
+                <div class="pod-meta">{{ first.completed_count }} 关已通关</div>
+            </div>
+            <div class="podium-card third">
+                <div class="pod-rank-tag">BRONZE</div>
+                <div class="pod-num">3</div>
+                <div class="pod-name">{{ third.nickname }}</div>
+                <div class="pod-meta">Lv.{{ third.level }} · {{ third.total_xp }} XP</div>
+            </div>
+            {% endwith %}
+        </div>
+    {% endif %}
+
+    {% for student in students %}
+        {% if forloop.counter > 3 or students|length < 3 %}
+        <div class="rank-row">
+            <span class="rank-chip rank-{{ forloop.counter }}">#{{ forloop.counter }}</span>
+            <div class="rank-user">
+                <strong>{{ student.nickname }}</strong>
+                <small>{{ student.school }}{% if student.major %} · {{ student.major }}{% endif %}</small>
+            </div>
+            <div class="rank-stats">
+                <span>Lv.{{ student.level }}</span>
+                <span>{{ student.total_xp }} XP</span>
+                <span>{{ student.completed_count }} 关</span>
+            </div>
+        </div>
+        {% endif %}
+    {% empty %}
+        <div class="empty-state"><div class="empty-icon">🏆</div><p>暂无排行数据</p></div>
+    {% endfor %}
+</section>
+{% endblock %}

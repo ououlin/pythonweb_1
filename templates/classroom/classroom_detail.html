@@ -1,0 +1,89 @@
+{% extends 'classroom/base_classroom.html' %}
+{% block title %}{{ classroom.name }} · LIOU{% endblock %}
+{% block classroom_content %}
+<div class="section-header">
+    <div>
+        <p class="eyebrow">CLASSROOM · 班级</p>
+        <h1>{{ classroom.name }}</h1>
+        <p class="muted">{{ classroom.description|default:'未填写班级简介' }}</p>
+    </div>
+    <div style="display: flex; gap: 8px;">
+        <a class="btn primary" href="{% url 'classroom_analytics' classroom.id %}">📊 数据看板</a>
+        <a class="btn ghost" href="{% url 'teacher_workspace' %}">返回工作台</a>
+    </div>
+</div>
+
+<div class="tile-grid">
+    <div class="stat-tile">
+        <div class="tile-label">🎫 邀请码</div>
+        <div class="tile-value" style="font-size: 26px; letter-spacing: 3px; font-family: 'JetBrains Mono', monospace;">{{ classroom.invite_code }}</div>
+        <form action="{% url 'classroom_regenerate_code' classroom.id %}" method="post" style="margin-top: 8px;">
+            {% csrf_token %}
+            <button class="btn link" type="submit" onclick="return confirm('重新生成将使旧邀请码立即失效，确认继续？');">重新生成</button>
+        </form>
+    </div>
+    <div class="stat-tile tone-accent">
+        <div class="tile-label">👥 学生总数</div>
+        <div class="tile-value">{{ overview|length }}</div>
+        <div class="tile-foot">在册学生</div>
+    </div>
+    <div class="stat-tile tone-warm">
+        <div class="tile-label">📝 作业总数</div>
+        <div class="tile-value">{{ assignments|length }}</div>
+        <div class="tile-foot">已发布与草稿</div>
+    </div>
+</div>
+
+<section class="section" style="padding: 56px 0 0;">
+    <div class="section-header">
+        <h2>📋 作业列表</h2>
+        <a class="btn primary" href="{% url 'assignment_create' classroom.id %}">＋ 布置新作业</a>
+    </div>
+    <div class="card-grid">
+        {% for assignment in assignments %}
+            <article class="card">
+                <h3>{{ assignment.title }}</h3>
+                <p>{{ assignment.description|default:'未填写说明'|truncatechars:80 }}</p>
+                <div class="meta">
+                    <span>🎯 {{ assignment.lesson_count }} 个关卡</span>
+                    {% if assignment.due_at %}<span>⏰ 截止 {{ assignment.due_at|date:'Y-m-d H:i' }}</span>{% else %}<span>无截止时间</span>{% endif %}
+                    {% if not assignment.is_published %}<span class="chip chip-pending">草稿</span>{% endif %}
+                </div>
+                <p class="muted" style="margin: 6px 0;">✓ 完成 {{ assignment.submission_done }} / {{ assignment.submission_total }}</p>
+                <a class="btn link" href="{% url 'assignment_detail_teacher' assignment.id %}">查看完成情况</a>
+            </article>
+        {% empty %}
+            <div class="empty-state"><div class="empty-icon">📝</div><p>还没有布置过作业。</p></div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="section" style="padding: 56px 0 0;">
+    <div class="section-header">
+        <h2>📈 学生进度</h2>
+    </div>
+    <table class="data-table">
+        <thead>
+            <tr><th>学生</th><th>已完成</th><th>总作业项</th><th>完成率</th><th>加入时间</th></tr>
+        </thead>
+        <tbody>
+            {% for row in overview %}
+                <tr>
+                    <td>{{ row.student.nickname }} <small class="muted">({{ row.student.user.username }})</small></td>
+                    <td>{{ row.done }}</td>
+                    <td>{{ row.total }}</td>
+                    <td>
+                        <div class="progress-bar" style="width: 120px;">
+                            <div class="progress-fill" style="width: {{ row.completion_pct }}%;"></div>
+                        </div>
+                        <small>{{ row.completion_pct }}%</small>
+                    </td>
+                    <td>{{ row.enrollment.joined_at|date:'Y-m-d' }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" class="muted">还没有学生加入，把邀请码 <code>{{ classroom.invite_code }}</code> 发给学生即可。</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

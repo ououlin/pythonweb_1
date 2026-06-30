@@ -1,0 +1,32 @@
+{% extends 'classroom/base_classroom.html' %}
+{% block title %}我的班级 · LIOU{% endblock %}
+{% block classroom_content %}
+<div class="section-header">
+    <div>
+        <p class="eyebrow">STUDENT · 中心</p>
+        <h1>我的班级</h1>
+    </div>
+</div>
+
+<form method="post" action="{% url 'student_join_classroom' %}" class="join-form">
+    {% csrf_token %}
+    {{ join_form.invite_code }}
+    <button class="btn primary" type="submit">🎟️ 加入班级</button>
+</form>
+
+<div class="card-grid" style="margin-top: 24px;">
+    {% for classroom in classrooms %}
+        <article class="card">
+            <h3>{{ classroom.name }}</h3>
+            <p class="muted">👨‍🏫 {{ classroom.teacher.display_name }}{% if classroom.teacher.school %} · {{ classroom.teacher.school }}{% endif %}</p>
+            <p>{{ classroom.description|default:'未填写班级简介'|truncatechars:90 }}</p>
+            <a class="btn link" href="{% url 'student_assignments' %}">查看作业</a>
+        </article>
+    {% empty %}
+        <div class="empty-state">
+            <div class="empty-icon">🏫</div>
+            <p>还没加入任何班级。向你的老师索要邀请码，输入后加入。</p>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

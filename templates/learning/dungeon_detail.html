@@ -1,0 +1,271 @@
+{% extends 'learning/base.html' %}
+{% load static %}
+{% block title %}{{ dungeon.title }} · 战斗中{% endblock %}
+{% block content %}
+<section class="page-header" style="padding: 40px 7vw 4px;">
+    <p class="eyebrow">动态小游戏 · 推荐 Lv.{{ dungeon.recommended_level }}</p>
+    <h1 style="font-size: clamp(28px, 4vw, 44px); margin: 8px 0 6px;">{{ dungeon.title }}</h1>
+    <p class="hero-text" style="font-size: 15px; margin: 0;">{{ dungeon.subtitle }}{% if dungeon.description and dungeon.subtitle %} · {% endif %}{{ dungeon.description|truncatechars:120 }}</p>
+</section>
+
+<section class="battle-hud" id="battle-hud">
+    <!-- 玩家 HUD -->
+    <div class="fighter player">
+        <div class="hud-avatar player-avatar">
+            <div class="avatar-aura"></div>
+            <div class="avatar-emoji">🧙</div>
+            <div class="avatar-badge">Lv.{{ student.level }}</div>
+        </div>
+        <div class="hud-content">
+            <div class="hud-name">{{ student.nickname }}</div>
+            <div class="hud-bars">
+                <div class="hud-bar" id="player-hp">
+                    <div class="bar-track">
+                        <div class="bar-fill hp" id="player-hp-fill" style="width: {% widthratio progress.hp progress.max_hp 100 %}%"></div>
+                    </div>
+                    <div class="bar-label">
+                        <span class="label-icon">❤️ HP</span>
+                        <span><strong id="player-hp-text">{{ progress.hp }}</strong> / {{ progress.max_hp }}</span>
+                    </div>
+                </div>
+                <div class="hud-bar" id="player-energy">
+                    <div class="bar-track">
+                        <div class="bar-fill energy" id="player-energy-fill" style="width: {{ progress.skill_energy }}%"></div>
+                    </div>
+                    <div class="bar-label">
+                        <span class="label-icon">⚡ 能量</span>
+                        <span><strong id="player-energy-text">{{ progress.skill_energy }}</strong> / 100</span>
+                    </div>
+                </div>
+                <div class="hud-bar" id="player-shield" {% if progress.shield <= 0 %}style="display:none"{% endif %}>
+                    <div class="bar-track">
+                        <div class="bar-fill shield" id="player-shield-fill" style="width: {% if progress.max_hp %}{% widthratio progress.shield progress.max_hp 100 %}{% else %}0{% endif %}%"></div>
+                    </div>
+                    <div class="bar-label">
+                        <span class="label-icon">🛡️ 护盾</span>
+                        <span><strong id="player-shield-text">{{ progress.shield }}</strong></span>
+                    </div>
+                </div>
+            </div>
+            <div class="hud-status">
+                <span class="status-pill" id="player-stage">第 {{ progress.current_stage_index|add:1 }} / {{ stages|length }} 关</span>
+                <span class="status-pill combo" id="player-combo" {% if progress.combo_count <= 0 %}style="display:none"{% endif %}>🔥 x{{ progress.combo_count }}</span>
+                <span class="status-pill score-pill" id="player-score">⭐ {{ progress.score }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 中央 VS -->
+    <div class="vs-badge">
+        <div class="vs-text">VS</div>
+        <div class="vs-meta">回合 <span id="player-turn">{{ progress.turn_count }}</span></div>
+        <div class="vs-progress" id="vs-progress">
+            {% for item in stage_status %}
+                <span class="vs-dot {{ item.state }}"></span>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 怪物 HUD -->
+    <div class="fighter monster" id="monster-hud">
+        <div class="hud-avatar monster-avatar">
+            <div class="avatar-aura"></div>
+            <div class="avatar-emoji" id="monster-icon-el">{{ stage.monster_icon|default:'👾' }}</div>
+            <div class="boss-tag-corner" id="monster-boss-tag" {% if not stage.is_boss %}style="display:none"{% endif %}>BOSS</div>
+        </div>
+        <div class="hud-content">
+            <div class="hud-name">
+                <span id="monster-name-el">{{ stage.monster_name|default:'未知怪物' }}</span>
+                <span class="game-type-tag" id="monster-type-tag">{{ stage.game_type_label }}</span>
+            </div>
+            <div class="hud-bars">
+                <div class="hud-bar">
+                    <div class="bar-track">
+                        <div class="bar-fill monster-hp" id="monster-hp-fill" style="width: 100%"></div>
+                    </div>
+                    <div class="bar-label">
+                        <span class="label-icon">👹 HP</span>
+                        <span><strong id="monster-hp-text">{{ stage.monster_hp }}</strong></span>
+                    </div>
+                </div>
+            </div>
+            <div class="hud-meta">
+                <span>⚔️ ATK <strong id="monster-atk-text">{{ stage.monster_attack }}</strong></span>
+                <span id="monster-hint-el">💡 {{ stage.hint|default:'未知弱点' }}</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="boss-battlefield">
+    <div class="battle-path card">
+        <div class="battle-title">
+            <h2>🗺️ 副本路径</h2>
+            <p>起点 → 小怪 → 精英 → Boss → 宝箱</p>
+        </div>
+        <div class="battle-track">
+            {% for item in stage_status %}
+                <div class="battle-node {{ item.state }}">
+                    <span class="battle-circle" style="background: {{ item.stage.monster_color }}; color: {{ item.stage.monster_color }};"></span>
+                    <div>
+                        <strong>{{ item.stage.title }}</strong>
+                        <small>{% if item.stage.is_boss %}👑 {% endif %}{{ item.stage.monster_name|default:'未知怪物' }} · {{ item.stage.game_type_label }}</small>
+                    </div>
+                </div>
+            {% endfor %}
+            {% for chest in chests %}
+                <div class="battle-node chest">
+                    <span class="battle-circle chest-circle"></span>
+                    <div>
+                        <strong>{{ chest.name }}</strong>
+                        <small>📦 {{ chest.description }}</small>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="battle-panels">
+        <article class="boss-panel card game-main-panel">
+            <div class="panel-head">
+                <h2>🎮 小游戏挑战</h2>
+                {% if stage and not completed %}
+                    <span class="game-type-tag" id="panel-type-tag">{{ stage.game_type_label }}</span>
+                {% endif %}
+            </div>
+            {% if stage and not completed %}
+                {% if stage.description %}<p class="stage-brief" id="stage-brief">{{ stage.description }}</p>{% endif %}
+                {% if stage.special_ability %}<p class="monster-special" id="stage-special">💫 {{ stage.special_ability }}</p>{% endif %}
+                <div id="game-container" class="game-container">
+                    <div class="game-loading">
+                        <div class="loading-spinner"></div>
+                        <p>正在加载小游戏...</p>
+                    </div>
+                </div>
+            {% elif completed %}
+                <div class="game-completed">
+                    <div class="victory-icon">🏆</div>
+                    <h3>副本已通关！</h3>
+                    <p>所有关卡已完成，宝箱奖励已结算。</p>
+                </div>
+            {% else %}
+                <p>副本已通关！</p>
+            {% endif %}
+        </article>
+
+        <article class="boss-panel card">
+            <h2>🎒 道具背包</h2>
+            <div class="item-list">
+                {% for owned in items %}
+                    <div class="item-row">
+                        <span class="item-icon">🎁</span>
+                        <strong>{{ owned.item.name }}</strong>
+                        <span>{{ owned.item.description }}</span>
+                        <span class="item-qty">x{{ owned.quantity }}</span>
+                    </div>
+                {% empty %}
+                    <p class="empty-log">背包空空如也...</p>
+                {% endfor %}
+            </div>
+            {% if items %}
+                <form action="{% url 'use_item' dungeon.id %}" method="post" class="battle-form">
+                    {% csrf_token %}
+                    <label>选择道具</label>
+                    <select name="item_id">
+                        {% for owned in items %}
+                            <option value="{{ owned.item.id }}">{{ owned.item.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <label>数量</label>
+                    <input type="number" name="quantity" value="1" min="1">
+                    <button class="btn secondary" type="submit">使用道具</button>
+                </form>
+            {% endif %}
+        </article>
+
+        <article class="boss-panel card battle-log-panel">
+            <h2>📜 战斗日志</h2>
+            <div class="battle-log-list">
+                {% for log in battle_logs %}
+                    <div class="battle-log-item battle-log-{{ log.action_type }}">
+                        <span class="log-icon">
+                            {% if log.action_type == 'attack' %}⚔️{% elif log.action_type == 'skill' %}✨{% elif log.action_type == 'damage' %}💥{% elif log.action_type == 'heal' %}💚{% elif log.action_type == 'weakness' %}🔥{% elif log.action_type == 'victory' %}🎉{% else %}📝{% endif %}
+                        </span>
+                        <span class="log-message">{{ log.message }}</span>
+                    </div>
+                {% empty %}
+                    <p class="empty-log">战斗尚未开始...</p>
+                {% endfor %}
+            </div>
+        </article>
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <h2>📦 宝箱掉落</h2>
+    </div>
+    <div class="card-grid">
+        {% for chest in chests %}
+            <article class="card chest-card">
+                <div class="chest-icon">📦</div>
+                <h3>{{ chest.name }}</h3>
+                <p>{{ chest.description }}</p>
+                <div class="meta">
+                    <span>🎁 +{{ chest.xp_reward }} XP</span>
+                    <span>📊 {{ chest.drop_rate }}%</span>
+                    {% if chest.item_reward_name %}
+                    <span>💎 {{ chest.item_reward_name }} x{{ chest.item_reward_quantity }}</span>
+                    {% else %}
+                    <span>💎 无道具</span>
+                    {% endif %}
+                </div>
+                <a class="btn secondary" href="{% url 'open_chest' dungeon.id chest.id %}">开启宝箱</a>
+            </article>
+        {% empty %}
+            <div class="empty-state"><div class="empty-icon">📦</div><p>暂无宝箱</p></div>
+        {% endfor %}
+    </div>
+</section>
+
+{% if completed %}
+<section class="section">
+    <div class="boss-victory card">
+        <div class="victory-icon">🏆</div>
+        <h2>Boss 已击败</h2>
+        <p>你已成功通关副本，宝箱奖励已结算，可以挑战更高难度了！</p>
+        <div class="victory-stats">
+            <span>⭐ 总得分：{{ progress.score }}</span>
+            <span>🔄 回合数：{{ progress.turn_count }}</span>
+            <span>🔥 最高连击：x{{ progress.combo_count }}</span>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% if stage and not completed %}
+{{ stage.game_config_dict|json_script:"game-config-data" }}
+<script src="{% static 'learning/js/dungeon_games.js' %}"></script>
+<script>
+(function() {
+    var configEl = document.getElementById('game-config-data');
+    var gameConfig = {};
+    try { gameConfig = JSON.parse(configEl.textContent); } catch(e) {}
+
+    DungeonGameEngine.init({
+        dungeonId: {{ dungeon.id }},
+        stageId: {{ stage.id }},
+        csrfToken: '{{ csrf_token }}',
+        stageData: {
+            task_type: '{{ stage.task_type }}',
+            description: '{{ stage.description|escapejs }}',
+            target_answer: '{{ stage.target_answer|escapejs }}',
+            hint: '{{ stage.hint|escapejs }}',
+            monster_name: '{{ stage.monster_name|escapejs }}'
+        },
+        gameConfig: gameConfig
+    });
+})();
+</script>
+{% endif %}
+{% endblock %}

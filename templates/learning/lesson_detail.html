@@ -1,0 +1,39 @@
+{% extends 'learning/base.html' %}
+{% block title %}{{ lesson.title }} · LIOU{% endblock %}
+{% block content %}
+<section class="lesson-hero">
+    <p class="eyebrow">{{ lesson.module.course_path.title }} / {{ lesson.module.title }}</p>
+    <h1>{{ lesson.title }}</h1>
+    <p class="hero-text">{{ lesson.summary }}</p>
+    <div class="meta">
+        <span>⭐ +{{ lesson.xp_reward }} XP</span>
+        <span>⏱ {{ lesson.estimated_minutes }} 分钟</span>
+        {% if progress.is_completed %}<span class="status done">✓ 已通关</span>{% endif %}
+    </div>
+</section>
+
+<section class="lesson-content-layout">
+    <article class="content-card">
+        <p class="eyebrow" style="margin-bottom: 12px;">学习内容</p>
+        <h2 style="margin-top: 6px; font-size: 26px; letter-spacing: -0.01em; color: var(--text);">{{ lesson.title }}</h2>
+        <div class="lesson-richtext">{{ lesson.content|linebreaks }}</div>
+    </article>
+
+    <aside class="challenge-card">
+        <p class="eyebrow" style="margin-bottom: 12px; background: rgba(255,194,74,0.18); color: var(--neon-amber); border-color: rgba(255,194,74,0.32);">⚡ 挑战任务</p>
+        <h2>提交答案领取 XP</h2>
+        {% if lesson.challenge_question %}
+            <p style="background: rgba(255,194,74,0.08); padding: 14px 16px; border-radius: 12px; border-left: 3px solid var(--neon-amber); color: var(--text-soft);">{{ lesson.challenge_question }}</p>
+        {% else %}
+            <p style="color: var(--text-soft);">阅读本关内容后，点击完成即可获得经验值！</p>
+        {% endif %}
+        <form action="{% url 'complete_lesson' lesson.id %}" method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button class="btn primary" type="submit" {% if progress.is_completed %}disabled style="opacity:.5;cursor:not-allowed;"{% endif %}>
+                {% if progress.is_completed %}✓ 已完成{% else %}⚔️ 完成关卡{% endif %}
+            </button>
+        </form>
+    </aside>
+</section>
+{% endblock %}

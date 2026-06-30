@@ -1,0 +1,22 @@
+{% extends 'classroom/base_classroom.html' %}
+{% block title %}{{ action }}班级 · LIOU{% endblock %}
+{% block classroom_content %}
+<div class="auth-card">
+    <p class="eyebrow" style="margin-bottom: 14px;">CLASSROOM · {{ action }}</p>
+    <h1>{{ action }}班级</h1>
+    <form method="post" class="form-stack">
+        {% csrf_token %}
+        {% for field in form %}
+            <label>
+                <span>{{ field.label }}</span>
+                {{ field }}
+                {% for err in field.errors %}<small class="error">{{ err }}</small>{% endfor %}
+            </label>
+        {% endfor %}
+        <div class="form-actions">
+            <a class="btn ghost" href="{% url 'teacher_workspace' %}">返回</a>
+            <button class="btn primary" type="submit">💾 保存</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
