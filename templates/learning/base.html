@@ -61,5 +61,59 @@
         <p>面向零基础学生的 AI 游戏化学习平台 · LIOU</p>
         <p style="margin-top: 6px; font-size: 12px; opacity: 0.6;">© Liou Studio · 像打游戏一样掌握 AI 基础</p>
     </footer>
+
+    <button id="theme-toggle" class="theme-toggle" title="切换暗黑模式" aria-label="切换暗黑模式">🌙</button>
+    <button id="audio-toggle" class="audio-toggle" title="音效开关" aria-label="音效开关">
+        <span class="sound-waves">
+            <span class="sound-wave"></span>
+            <span class="sound-wave"></span>
+            <span class="sound-wave"></span>
+        </span>
+    </button>
+
+    <script>
+    (function() {
+        // 暗黑模式
+        var themeToggle = document.getElementById('theme-toggle');
+        var html = document.documentElement;
+        var saved = localStorage.getItem('liou-theme');
+        if (saved === 'dark') {
+            html.setAttribute('data-theme', 'dark');
+            themeToggle.textContent = '☀️';
+        }
+        themeToggle.addEventListener('click', function() {
+            var isDark = html.getAttribute('data-theme') === 'dark';
+            if (isDark) {
+                html.removeAttribute('data-theme');
+                themeToggle.textContent = '🌙';
+                localStorage.setItem('liou-theme', 'light');
+            } else {
+                html.setAttribute('data-theme', 'dark');
+                themeToggle.textContent = '☀️';
+                localStorage.setItem('liou-theme', 'dark');
+            }
+        });
+
+        // 音效开关
+        var audioToggle = document.getElementById('audio-toggle');
+        var audioMuted = localStorage.getItem('liou-audio-muted') === 'true';
+        window.LIOU_AUDIO_MUTED = audioMuted;
+        if (audioMuted) {
+            audioToggle.classList.add('muted');
+            audioToggle.title = '开启音效';
+        }
+        audioToggle.addEventListener('click', function() {
+            window.LIOU_AUDIO_MUTED = !window.LIOU_AUDIO_MUTED;
+            localStorage.setItem('liou-audio-muted', window.LIOU_AUDIO_MUTED);
+            if (window.LIOU_AUDIO_MUTED) {
+                audioToggle.classList.add('muted');
+                audioToggle.title = '开启音效';
+            } else {
+                audioToggle.classList.remove('muted');
+                audioToggle.title = '音效开关';
+            }
+        });
+    })();
+    </script>
 </body>
 </html>

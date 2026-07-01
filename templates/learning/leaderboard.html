@@ -15,20 +15,20 @@
                 <div class="pod-rank-tag">SILVER</div>
                 <div class="pod-num">2</div>
                 <div class="pod-name">{{ second.nickname }}</div>
-                <div class="pod-meta">Lv.{{ second.level }} · {{ second.total_xp }} XP</div>
+                <div class="pod-meta"><span class="lv-badge">Lv.{{ second.level }}</span> <span class="xp-highlight">{{ second.total_xp }} XP</span></div>
             </div>
             <div class="podium-card first">
                 <div class="pod-rank-tag">👑 CHAMPION</div>
                 <div class="pod-num">1</div>
                 <div class="pod-name">{{ first.nickname }}</div>
-                <div class="pod-meta">Lv.{{ first.level }} · {{ first.total_xp }} XP</div>
+                <div class="pod-meta"><span class="lv-badge">Lv.{{ first.level }}</span> <span class="xp-highlight">{{ first.total_xp }} XP</span></div>
                 <div class="pod-meta">{{ first.completed_count }} 关已通关</div>
             </div>
             <div class="podium-card third">
                 <div class="pod-rank-tag">BRONZE</div>
                 <div class="pod-num">3</div>
                 <div class="pod-name">{{ third.nickname }}</div>
-                <div class="pod-meta">Lv.{{ third.level }} · {{ third.total_xp }} XP</div>
+                <div class="pod-meta"><span class="lv-badge">Lv.{{ third.level }}</span> <span class="xp-highlight">{{ third.total_xp }} XP</span></div>
             </div>
             {% endwith %}
         </div>
@@ -43,8 +43,8 @@
                 <small>{{ student.school }}{% if student.major %} · {{ student.major }}{% endif %}</small>
             </div>
             <div class="rank-stats">
-                <span>Lv.{{ student.level }}</span>
-                <span>{{ student.total_xp }} XP</span>
+                <span class="lv-badge">Lv.{{ student.level }}</span>
+                <span class="xp-highlight">{{ student.total_xp }} XP</span>
                 <span>{{ student.completed_count }} 关</span>
             </div>
         </div>

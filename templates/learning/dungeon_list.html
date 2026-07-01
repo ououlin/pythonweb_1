@@ -35,7 +35,7 @@
             <div class="meta">
                 <span>🗡️ {{ card.stage_count }} 关</span>
                 <span>📦 {{ card.chest_count }} 宝箱</span>
-                <span>⭐ +{{ card.dungeon.xp_reward }} XP</span>
+                <span class="xp-tag">⭐ +{{ card.dungeon.xp_reward }} XP</span>
             </div>
             <a class="btn primary" href="{% url 'dungeon_detail' card.dungeon.id %}">⚔️ 进入副本</a>
         </article>

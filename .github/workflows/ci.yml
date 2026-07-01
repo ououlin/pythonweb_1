@@ -24,13 +24,16 @@ jobs:
         run: ruff format --check .
 
   test:
-    name: Test (pytest)
+    name: Test (pytest + coverage)
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.10', '3.11']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: ${{ matrix.python-version }}
           cache: pip
       - name: Install dependencies
         run: |
@@ -40,10 +43,23 @@ jobs:
         env:
           DJANGO_SETTINGS_MODULE: ai_path_system.settings.test
         run: python manage.py check
-      - name: Pytest
+      - name: Pytest + coverage
         env:
           DJANGO_SETTINGS_MODULE: ai_path_system.settings.test
-        run: pytest --cov --cov-report=term-missing
+        run: |
+          pytest --cov --cov-report=term-missing --cov-report=xml --junitxml=junit.xml
+      - name: Upload coverage to Codecov
+        if: ${{ matrix.python-version == '3.11' }}
+        uses: codecov/codecov-action@v4
+        with:
+          file: ./coverage.xml
+          fail_ci_if_error: false
+      - name: Upload test results
+        if: ${{ matrix.python-version == '3.11' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: junit.xml
 
   prod-config:
     name: Prod settings smoke check

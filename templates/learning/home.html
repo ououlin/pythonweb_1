@@ -7,11 +7,11 @@
         <h1>把人工智能<br>变成一场闯关游戏</h1>
         <p class="hero-tagline">5 条 AI 学习路径 · 7 种小游戏副本 · 经验值、连击、徽章、宝箱 —— 用打游戏的方式，从零拿下 AI 基础。</p>
         <div class="hero-actions">
-            <a class="btn primary" href="{% url 'dungeon_list' %}">🎮 进入副本</a>
+            <a class="btn primary hero-cta" href="{% url 'dungeon_list' %}">🎮 进入副本</a>
             {% if user.is_authenticated %}
-                <a class="btn secondary" href="{% url 'dashboard' %}">📊 我的面板</a>
+                <a class="btn secondary hero-cta" href="{% url 'dashboard' %}">📊 我的面板</a>
             {% else %}
-                <a class="btn secondary" href="{% url 'register' %}">⚡ 立即注册</a>
+                <a class="btn secondary hero-cta" href="{% url 'register' %}">⚡ 立即注册</a>
             {% endif %}
         </div>
         <div class="feature-grid">
@@ -41,15 +41,32 @@
     </div>
     <div class="card-grid">
         {% for path in paths %}
-            <article class="card">
+            <article class="card{% if path.module_count == 0 %} locked{% endif %}">
+                {% if path.module_count == 0 %}
+                <div class="lock-overlay">
+                    <div class="lock-badge">
+                        <span class="lock-icon">🔒</span>
+                        <span>即将上线</span>
+                        <span class="lock-hint">模块内容准备中，敬请期待</span>
+                    </div>
+                </div>
+                {% endif %}
                 <div class="icon-badge" style="background: linear-gradient(135deg, {{ path.color_theme }}, #1a2148);">{{ path.icon }}</div>
                 <h3>{{ path.title }}</h3>
                 <p>{{ path.description|truncatechars:90 }}</p>
                 <div class="meta">
                     <span>{{ path.get_difficulty_display }}</span>
-                    <span>{{ path.module_count }} 模块</span>
+                    {% if path.module_count > 0 %}
+                        <span class="lv-tag">{{ path.module_count }} 模块</span>
+                    {% else %}
+                        <span class="empty-module-hint">⏳ 0 模块</span>
+                    {% endif %}
                 </div>
-                <a class="btn link" href="{% url 'path_detail' path.id %}">查看路径</a>
+                {% if path.module_count > 0 %}
+                    <a class="btn link" href="{% url 'path_detail' path.id %}">查看路径</a>
+                {% else %}
+                    <span class="btn link" style="opacity: 0.4; cursor: not-allowed;">即将开放</span>
+                {% endif %}
             </article>
         {% empty %}
             <div class="empty-state"><div class="empty-icon">🗺️</div><p>暂无学习路径</p></div>
@@ -70,8 +87,8 @@
                 <p>{{ dungeon.subtitle }}</p>
                 <div class="meta">
                     <span>{{ dungeon.get_difficulty_display }}</span>
-                    <span>Lv.{{ dungeon.recommended_level }}+</span>
-                    <span>{{ dungeon.xp_reward }} XP</span>
+                    <span class="lv-tag">Lv.{{ dungeon.recommended_level }}+</span>
+                    <span class="xp-tag">{{ dungeon.xp_reward }} XP</span>
                 </div>
                 <a class="btn primary" href="{% url 'dungeon_detail' dungeon.id %}">进入副本</a>
             </article>
@@ -91,7 +108,7 @@
             <div class="leader-item">
                 <span class="rank-chip rank-{{ forloop.counter }}">#{{ forloop.counter }}</span>
                 <strong>{{ student.nickname }}</strong>
-                <span>Lv.{{ student.level }} · {{ student.total_xp }} XP</span>
+                <span><span class="lv-badge">Lv.{{ student.level }}</span> <span class="xp-highlight">{{ student.total_xp }} XP</span></span>
             </div>
         {% empty %}
             <div class="empty-state"><div class="empty-icon">🏆</div><p>暂无排行数据</p></div>

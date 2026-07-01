@@ -137,9 +137,9 @@
                 {% if stage.description %}<p class="stage-brief" id="stage-brief">{{ stage.description }}</p>{% endif %}
                 {% if stage.special_ability %}<p class="monster-special" id="stage-special">💫 {{ stage.special_ability }}</p>{% endif %}
                 <div id="game-container" class="game-container">
-                    <div class="game-loading">
-                        <div class="loading-spinner"></div>
-                        <p>正在加载小游戏...</p>
+                    <div class="game-loader">
+                        <div class="game-loader-cube"></div>
+                        <p>正在加载小游戏<span class="loading-dots"></span></p>
                     </div>
                 </div>
             {% elif completed %}

@@ -1,6 +1,66 @@
 (function() {
     'use strict';
 
+    /* ========== AUDIO ENGINE · Web Audio API 音效 ========== */
+    const AudioFX = {
+        ctx: null,
+        muted: false,
+
+        init: function() {
+            try {
+                this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+            } catch(e) {
+                this.ctx = null;
+            }
+            this.muted = window.LIOU_AUDIO_MUTED || false;
+        },
+
+        isMuted: function() {
+            return this.muted || window.LIOU_AUDIO_MUTED || false;
+        },
+
+        play: function(freq, type, duration, vol, ramp) {
+            if (this.isMuted() || !this.ctx) return;
+            if (this.ctx.state === 'suspended') this.ctx.resume();
+            var osc = this.ctx.createOscillator();
+            var gain = this.ctx.createGain();
+            osc.type = type || 'square';
+            osc.frequency.value = freq || 440;
+            gain.gain.setValueAtTime((vol || 0.12), this.ctx.currentTime);
+            if (ramp) gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + (duration || 0.15));
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start();
+            osc.stop(this.ctx.currentTime + (duration || 0.15));
+        },
+
+        sfx: {
+            correct: function(a) { a.play(880, 'square', 0.1, 0.10); },
+            wrong: function(a) { a.play(200, 'sawtooth', 0.18, 0.08); },
+            combo: function(a) { a.play(1200, 'square', 0.08, 0.10); setTimeout(function() { a.play(1600, 'square', 0.08, 0.10); }, 60); },
+            victory: function(a) {
+                a.play(523, 'square', 0.12, 0.12);
+                setTimeout(function() { a.play(659, 'square', 0.12, 0.12); }, 100);
+                setTimeout(function() { a.play(784, 'square', 0.12, 0.12); }, 200);
+                setTimeout(function() { a.play(1047, 'square', 0.2, 0.15); }, 300);
+            },
+            defeat: function(a) {
+                a.play(400, 'sawtooth', 0.2, 0.08);
+                setTimeout(function() { a.play(300, 'sawtooth', 0.2, 0.08); }, 150);
+                setTimeout(function() { a.play(200, 'sawtooth', 0.35, 0.08); }, 300);
+            },
+            click: function(a) { a.play(600, 'sine', 0.04, 0.06); },
+            dodge: function(a) { a.play(500, 'sine', 0.06, 0.06); },
+            hit: function(a) { a.play(100, 'sawtooth', 0.25, 0.10); },
+            badge: function(a) {
+                a.play(660, 'triangle', 0.1, 0.10);
+                setTimeout(function() { a.play(880, 'triangle', 0.1, 0.10); }, 80);
+                setTimeout(function() { a.play(1100, 'triangle', 0.15, 0.12); }, 160);
+            }
+        }
+    };
+    AudioFX.init();
+
     const GameEngine = {
         currentGame: null,
         container: null,
@@ -161,6 +221,7 @@
                 this.showToast(result.random_event.message, result.random_event.type);
             }
             if (result.badges && result.badges.length > 0) {
+                AudioFX.sfx.badge(AudioFX);
                 for (var i = 0; i < result.badges.length; i++) {
                     var b = result.badges[i];
                     this.showToast('🏅 解锁徽章 ' + (b.icon || '') + ' ' + b.name, 'badge');
@@ -329,6 +390,7 @@
         },
 
         showVictoryOverlay: function(result) {
+            AudioFX.sfx.victory(AudioFX);
             var badgesHtml = '';
             if (result.badges && result.badges.length) {
                 badgesHtml = '<div class="result-badges">' +
@@ -356,6 +418,7 @@
         },
 
         showDefeatOverlay: function(result) {
+            AudioFX.sfx.defeat(AudioFX);
             var overlay = document.createElement('div');
             overlay.className = 'game-result-overlay defeat';
             overlay.innerHTML =
@@ -609,8 +672,10 @@
                             self.correctCount++;
                             self.score += 100 + Math.max(0, (timeLimit - self.timeSpent) * 3);
                             this.classList.add('correct');
+                            AudioFX.sfx.correct(AudioFX);
                         } else {
                             this.classList.add('wrong');
+                            AudioFX.sfx.wrong(AudioFX);
                             optsEl.querySelector('.quiz-option[data-idx="' + q.answer + '"]').classList.add('correct');
                         }
                         self.updateScoreDisplay();
@@ -694,6 +759,7 @@
                     self.correctCount++;
                     self.score += 150;
                     self.updateScoreDisplay();
+                    AudioFX.sfx.correct(AudioFX);
                     currentLine++;
                     inputEl.value = '';
                     if (currentLine >= lines.length) {
@@ -782,6 +848,7 @@
                             self.correctCount++;
                             self.score += 200;
                             self.updateScoreDisplay();
+                            AudioFX.sfx.correct(AudioFX);
                             matched++;
                             document.getElementById('memory-matched').textContent = matched;
                             cards[flipped[0]].matched = true;
@@ -916,6 +983,7 @@
                     self.correctCount++;
                     self.score += 300 + Math.max(0, (timeLimit - self.timeSpent) * 5);
                     self.updateScoreDisplay();
+                    AudioFX.sfx.correct(AudioFX);
                     self.gameActive = false;
                     clearInterval(self.timerInterval);
                     self.submitResult();
@@ -989,8 +1057,10 @@
                         self.correctCount++;
                         self.score += 100;
                         self.updateScoreDisplay();
+                        AudioFX.sfx.correct(AudioFX);
                         this.classList.add('correct-flash');
                     } else {
+                        AudioFX.sfx.wrong(AudioFX);
                         this.classList.add('wrong-flash');
                     }
                     setTimeout(function() {
@@ -1056,6 +1126,7 @@
                     self.correctCount++;
                     self.score += 80;
                     self.updateScoreDisplay();
+                    AudioFX.sfx.click(AudioFX);
                     document.getElementById('reaction-hit').textContent = clicked;
                     if (clicked >= targetCount) {
                         self.gameActive = false;
@@ -1125,6 +1196,54 @@
             document.addEventListener('keydown', function(e) { keys[e.key] = true; });
             document.addEventListener('keyup', function(e) { keys[e.key] = false; });
 
+            // 触屏方向键
+            var touchControls = document.createElement('div');
+            touchControls.className = 'dodge-touch-controls';
+            touchControls.innerHTML =
+                '<button class="dodge-touch-btn" id="dodge-touch-left">⬅</button>' +
+                '<button class="dodge-touch-btn" id="dodge-touch-right">➡</button>';
+            field.appendChild(touchControls);
+
+            var touchLeft = document.getElementById('dodge-touch-left');
+            var touchRight = document.getElementById('dodge-touch-right');
+            var touchActive = { left: false, right: false };
+
+            var addTouchListeners = function(btn, key) {
+                btn.addEventListener('touchstart', function(e) {
+                    e.preventDefault();
+                    touchActive[key] = true;
+                });
+                btn.addEventListener('touchend', function(e) {
+                    e.preventDefault();
+                    touchActive[key] = false;
+                });
+                btn.addEventListener('mousedown', function(e) {
+                    e.preventDefault();
+                    touchActive[key] = true;
+                });
+                btn.addEventListener('mouseup', function(e) {
+                    e.preventDefault();
+                    touchActive[key] = false;
+                });
+                btn.addEventListener('mouseleave', function() {
+                    touchActive[key] = false;
+                });
+            };
+            addTouchListeners(touchLeft, 'left');
+            addTouchListeners(touchRight, 'right');
+
+            // 在 gameLoop 中处理触屏输入
+            var origGameLoop = gameLoop;
+            gameLoop = function() {
+                if (touchActive.left) {
+                    playerPos = Math.max(5, playerPos - 3);
+                }
+                if (touchActive.right) {
+                    playerPos = Math.min(90, playerPos + 3);
+                }
+                origGameLoop();
+            };
+
             var spawnObstacle = function() {
                 var obs = document.createElement('div');
                 obs.className = 'dodge-obstacle';
@@ -1172,6 +1291,7 @@
                         obsRect.left < playerRect.right - 10) {
                         hitCount++;
                         self.totalCount++;
+                        AudioFX.sfx.hit(AudioFX);
                         document.getElementById('dodge-lives').textContent = maxHits - hitCount;
                         obs.classList.add('dodge-hit');
                         toRemove.push(obs);
@@ -1191,6 +1311,7 @@
                         self.correctCount++;
                         self.score += 50;
                         self.updateScoreDisplay();
+                        AudioFX.sfx.dodge(AudioFX);
                         document.getElementById('dodge-count').textContent = dodged;
                         toRemove.push(obs);
                     }

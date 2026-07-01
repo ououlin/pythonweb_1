@@ -207,14 +207,14 @@ tag v*    → 部署 production（手动 approval）
 
 ## 8. 季度路线图
 
-### Q1 · 可用化（B 端 MVP）
-- [ ] 角色 + 班级 + 权限隔离
-- [ ] 教师后台 + 作业系统
-- [ ] 迁移 PostgreSQL，加索引
-- [ ] Docker + docker-compose 部署
-- [ ] GitHub Actions CI（lint + test）
-- [ ] Sentry 接入
-- [ ] 邮箱验证 + 密码重置
+### Q1 · 可用化（B 端 MVP）✅
+- [x] 角色 + 班级 + 权限隔离
+- [x] 教师后台 + 作业系统
+- [x] 迁移 PostgreSQL，加索引
+- [x] Docker + docker-compose 部署
+- [x] GitHub Actions CI（lint + test）
+- [x] Sentry 接入
+- [x] 邮箱验证 + 密码重置
 - 🎯 **里程碑**：拿下 1 所合作学校试点
 
 ### Q2 · 体验与智能化
